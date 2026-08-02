@@ -46,12 +46,18 @@ def train(msg: Message, context: Context):
     model = load_model(learning_rate=learning_rate)
     model.set_weights(msg.content["arrays"].to_numpy_ndarrays())
 
+    from sklearn.utils.class_weight import compute_class_weight
+    classes = np.unique(y_train)
+    weights = compute_class_weight("balanced", classes=classes, y=y_train)
+    class_weight = dict(zip(classes, weights))
+
     # Train locally
     history = model.fit(
         x_train,
         y_train,
         epochs=local_epochs,
         batch_size=batch_size,
+        class_weight=class_weight,
         validation_split=0.1,  # Use 10% of local data for validation
         verbose=1,
     )
@@ -72,6 +78,7 @@ def train(msg: Message, context: Context):
         "arrays": model_record,
         "metrics": MetricRecord(metrics),
     })
+    tf.keras.backend.clear_session()
     return Message(content=content, reply_to=msg)
 
 
@@ -106,4 +113,5 @@ def evaluate(msg: Message, context: Context):
     content = RecordDict({
         "metrics": MetricRecord(metrics),
     })
+    tf.keras.backend.clear_session()
     return Message(content=content, reply_to=msg)
