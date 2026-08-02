@@ -8,3 +8,34 @@ models/
 dist/
 results/
 .ipynb_checkpoints/
+
+# Large data files
+data/raw/
+data/node1/
+data/node2/
+data/node3/
+data/test/
+data/X_all.npy
+data/y_all.npy
+
+# Model weights
+models/*.h5
+models/*.keras
+
+# GAN checkpoints
+ml/gan_checkpoints/
+ml/gan_models/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# Virtual environment
+venv/
+.env/
+
+# OS files
+.DS_Store
+Thumbs.db
