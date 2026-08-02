@@ -389,7 +389,7 @@ python ml/plot_results.py
 
 ### Augmentation + FL-Augmented Training + Evaluation + Charts
 
-1. Upload `ShreeGowda_Colab_Training.ipynb` to [colab.research.google.com]
+1. Upload `ShreeGowda_Colab_Training.ipynb` to [colab.research.google.com](https://colab.research.google.com)
 2. **Runtime → Change runtime type → T4 GPU**
 3. Upload `augmentation.py`, `gan_augment.py`, `train_fl_augmented.py`, `evaluate.py`, and `plot_results.py` to `MyDrive/FL_Project/ml/`
 4. Ensure `MyDrive/FL_Project/` contains the previous data and models (from Chiranthan and Rohith's runs)
