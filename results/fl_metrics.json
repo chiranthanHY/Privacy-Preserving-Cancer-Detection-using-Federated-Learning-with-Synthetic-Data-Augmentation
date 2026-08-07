@@ -6,20 +6,20 @@
   "batch_size": 32,
   "learning_rate": 0.001,
   "fraction_train": 0.67,
-  "initial_test_accuracy": 0.3449999988079071,
-  "final_test_loss": 0.6119716763496399,
-  "final_test_accuracy": 0.8399999737739563,
-  "total_training_time_sec": 253.8,
+  "initial_test_accuracy": 0.3400000035762787,
+  "final_test_loss": 0.4834008514881134,
+  "final_test_accuracy": 0.8899999856948853,
+  "total_training_time_sec": 393.1,
   "round_metrics": [
     {
       "round": 1,
       "selected_nodes": [
-        1,
-        2
+        2,
+        3
       ],
-      "test_loss": 0.9087995290756226,
-      "test_accuracy": 0.675000011920929,
-      "round_time_sec": 26.4
+      "test_loss": 0.9673165678977966,
+      "test_accuracy": 0.6349999904632568,
+      "round_time_sec": 23.1
     },
     {
       "round": 2,
@@ -27,19 +27,19 @@
         1,
         2
       ],
-      "test_loss": 0.5679768919944763,
-      "test_accuracy": 0.75,
-      "round_time_sec": 26.6
+      "test_loss": 0.601174533367157,
+      "test_accuracy": 0.7599999904632568,
+      "round_time_sec": 23.1
     },
     {
       "round": 3,
       "selected_nodes": [
-        1,
+        2,
         3
       ],
-      "test_loss": 0.4866468906402588,
-      "test_accuracy": 0.800000011920929,
-      "round_time_sec": 25.5
+      "test_loss": 0.4539799988269806,
+      "test_accuracy": 0.7850000262260437,
+      "round_time_sec": 23.5
     },
     {
       "round": 4,
@@ -47,19 +47,19 @@
         1,
         3
       ],
-      "test_loss": 0.5075806379318237,
-      "test_accuracy": 0.8100000023841858,
-      "round_time_sec": 23.6
+      "test_loss": 0.4169953465461731,
+      "test_accuracy": 0.8299999833106995,
+      "round_time_sec": 22.8
     },
     {
       "round": 5,
       "selected_nodes": [
-        1,
-        2
+        2,
+        3
       ],
-      "test_loss": 0.4703308343887329,
-      "test_accuracy": 0.8349999785423279,
-      "round_time_sec": 24.4
+      "test_loss": 0.35375699400901794,
+      "test_accuracy": 0.875,
+      "round_time_sec": 23.4
     },
     {
       "round": 6,
@@ -67,29 +67,29 @@
         2,
         3
       ],
-      "test_loss": 0.38677144050598145,
+      "test_loss": 0.3840441107749939,
       "test_accuracy": 0.875,
-      "round_time_sec": 24.6
+      "round_time_sec": 23.1
     },
     {
       "round": 7,
       "selected_nodes": [
-        1,
-        2
+        2,
+        3
       ],
-      "test_loss": 0.43663015961647034,
-      "test_accuracy": 0.8500000238418579,
-      "round_time_sec": 25.6
+      "test_loss": 0.42578601837158203,
+      "test_accuracy": 0.8600000143051147,
+      "round_time_sec": 23.0
     },
     {
       "round": 8,
       "selected_nodes": [
-        2,
+        1,
         3
       ],
-      "test_loss": 0.3743523061275482,
-      "test_accuracy": 0.8700000047683716,
-      "round_time_sec": 24.9
+      "test_loss": 0.47990304231643677,
+      "test_accuracy": 0.8100000023841858,
+      "round_time_sec": 23.3
     },
     {
       "round": 9,
@@ -97,19 +97,19 @@
         1,
         3
       ],
-      "test_loss": 0.469819575548172,
+      "test_loss": 0.5135749578475952,
       "test_accuracy": 0.875,
-      "round_time_sec": 24.7
+      "round_time_sec": 23.3
     },
     {
       "round": 10,
       "selected_nodes": [
         1,
-        3
+        2
       ],
-      "test_loss": 0.6119716763496399,
-      "test_accuracy": 0.8399999737739563,
-      "round_time_sec": 27.6
+      "test_loss": 0.4834008514881134,
+      "test_accuracy": 0.8899999856948853,
+      "round_time_sec": 184.7
     }
   ]
 }
