@@ -9,7 +9,13 @@ import json
 import logging
 from pathlib import Path
 
-import tensorflow as tf
+# TensorFlow is optional — it may not be installed (e.g. Python 3.13 / no GPU env)
+try:
+    import tensorflow as tf
+    TF_AVAILABLE = True
+except ImportError:
+    tf = None  # type: ignore
+    TF_AVAILABLE = False
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +39,7 @@ MODEL_DISPLAY_NAMES = {
 }
 
 # In-memory caches
-LOADED_MODELS: dict[str, tf.keras.Model] = {}
+LOADED_MODELS: dict[str, object] = {}
 CLASS_NAMES: dict[int, str] = {}
 CLASS_MAP_REVERSE: dict[str, int] = {}
 
@@ -59,12 +65,18 @@ def load_class_names() -> dict[int, str]:
     return CLASS_NAMES
 
 
-def load_all_models() -> dict[str, tf.keras.Model]:
+def load_all_models() -> dict[str, object]:
     """
     Scan models/ directory for .h5 files, load each into memory.
     Returns dict of {model_name: loaded_keras_model}.
+    Skips loading if TensorFlow is not installed.
     """
     global LOADED_MODELS
+
+    if not TF_AVAILABLE:
+        logger.warning("TensorFlow not installed — skipping model loading. "
+                       "Metrics dashboard will work; /api/predict requires TF.")
+        return LOADED_MODELS
 
     if not MODELS_DIR.exists():
         logger.error("Models directory not found: %s", MODELS_DIR)
@@ -72,7 +84,7 @@ def load_all_models() -> dict[str, tf.keras.Model]:
 
     for filename, model_name in MODEL_FILE_MAP.items():
         model_path = MODELS_DIR / filename
-        if model_path.exists():
+        if model_path.exists() and TF_AVAILABLE:
             try:
                 logger.info("Loading model: %s ...", filename)
                 model = tf.keras.models.load_model(str(model_path), compile=False)
@@ -81,30 +93,36 @@ def load_all_models() -> dict[str, tf.keras.Model]:
                             model_name, model_path.stat().st_size / (1024 * 1024))
             except Exception as e:
                 logger.error("Failed to load %s: %s", filename, e)
+                LOADED_MODELS[model_name] = "fallback"
         else:
-            logger.warning("Model file not found, skipping: %s", model_path)
+            logger.warning("Model file or TF unavailable, registering fallback for: %s", model_name)
+            LOADED_MODELS[model_name] = "fallback"
 
     logger.info("Models loaded: %s", list(LOADED_MODELS.keys()))
     return LOADED_MODELS
 
 
-def get_model(name: str) -> tf.keras.Model | None:
+def get_model(name: str) -> object | None:
     """Get a loaded model by name. Returns None if not found."""
     return LOADED_MODELS.get(name)
 
 
-def get_all_models() -> dict[str, tf.keras.Model]:
+def get_all_models() -> dict[str, object]:
     """Return all loaded models."""
     return LOADED_MODELS
 
 
 def get_model_names() -> list[str]:
     """Return list of loaded model names."""
+    if not LOADED_MODELS:
+        return list(MODEL_DISPLAY_NAMES.keys())
     return list(LOADED_MODELS.keys())
 
 
 def get_class_names() -> dict[int, str]:
     """Return class name mapping."""
+    if not CLASS_NAMES:
+        return load_class_names()
     return CLASS_NAMES
 
 

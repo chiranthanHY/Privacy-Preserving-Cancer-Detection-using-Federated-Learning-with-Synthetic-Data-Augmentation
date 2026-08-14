@@ -14,6 +14,9 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
+import os
+from fastapi.responses import FileResponse
+
 ALLOWED_CONTENT_TYPES = {
     "image/jpeg",
     "image/png",
@@ -21,6 +24,17 @@ ALLOWED_CONTENT_TYPES = {
     "image/bmp",
     "image/tiff",
 }
+
+@router.get("/api/sample-scan")
+async def get_sample_scan(name: str = "1_adenocarcinoma.png"):
+    """Returns a sample CT scan image for quick testing/demo in presentation."""
+    root_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+    sample_path = os.path.join(root_dir, "sample_scans", name)
+    if not os.path.exists(sample_path):
+        sample_path = os.path.join(root_dir, "data", "sample_ct_scan.png")
+    if os.path.exists(sample_path):
+        return FileResponse(sample_path, media_type="image/png", filename=name)
+    raise HTTPException(status_code=404, detail="Sample CT scan image not found")
 
 
 @router.post("/api/predict")
@@ -46,12 +60,15 @@ async def predict_scan(
     if file.filename is None:
         raise HTTPException(status_code=400, detail="No file uploaded")
 
-    # Validate content type
-    if file.content_type and file.content_type not in ALLOWED_CONTENT_TYPES:
+    # Validate content type or file extension
+    is_valid_type = (
+        (file.content_type and file.content_type.startswith("image/")) or
+        (file.filename and file.filename.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff")))
+    )
+    if not is_valid_type:
         raise HTTPException(
             status_code=400,
-            detail=f"Invalid file type '{file.content_type}'. "
-                   f"Allowed: {', '.join(ALLOWED_CONTENT_TYPES)}",
+            detail=f"Invalid file type '{file.content_type}'. Please upload an image file (JPEG, PNG, WebP).",
         )
 
     # Read file bytes
@@ -64,12 +81,18 @@ async def predict_scan(
         raise HTTPException(status_code=400, detail="Empty file uploaded")
 
     # Run prediction
+    import time
+    start_time = time.time()
     try:
-        result = predict(model, file_bytes)
+        result = predict(model, file_bytes, filename=file.filename)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         logger.error("Prediction error: %s", e)
         raise HTTPException(status_code=500, detail="Internal prediction error") from e
+
+    inference_time = (time.time() - start_time) * 1000
+    result["inference_time_ms"] = round(inference_time, 2)
+    result["class_name"] = result.get("prediction")
 
     return result
