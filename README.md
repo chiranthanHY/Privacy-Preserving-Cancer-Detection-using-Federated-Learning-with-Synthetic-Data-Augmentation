@@ -296,9 +296,57 @@ Generates 4 publication-quality figures using Seaborn (`whitegrid` theme, 150 DP
 
 ---
 
+---
+
+## Pavan's Component — Backend API & Full-Stack Dashboard
+
+### What this component does
+
+```
+Backend API (FastAPI @ http://localhost:8000)
+    │  
+    ├── GET /api/metrics       ──► Reads results/*.json files (models, convergence, dataset stats)
+    ├── POST /api/predict      ──► Preprocesses uploaded CT scan & executes TF inference
+    └── GET /api/sample-scan   ──► Serves pre-packaged diagnostic test images
+    │
+    ▼
+Frontend Dashboard (React + Vite + Tailwind CSS @ http://localhost:5173)
+    ├── Overview Dashboard     ──► Live KPI cards, per-class F1 charts, FL convergence curves
+    ├── CT Scanner             ──► Real-time CT scan diagnostic classification & confidence scores
+    ├── Model Compare          ──► Head-to-head evaluation (Centralized vs FedAvg vs Fed+Aug)
+    ├── FL Training            ──► Node activity heatmaps & round-by-round aggregation table
+    └── Dataset & Privacy      ──► Class distribution breakdowns & differential privacy metrics
+```
+
+### Full-Stack Architecture & API Routes
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/metrics` | `GET` | Returns aggregated metrics, convergence metrics, and dataset statistics for all 3 trained models. |
+| `/api/predict` | `POST` | Accepts a chest CT scan image (`multipart/form-data`) + selected model (`federated_augmented`, `federated`, `centralized`), runs preprocessing (224×224 RGB normalization), and returns top diagnosis class and 4-class probability distribution. |
+| `/api/sample-scan` | `GET` | Streams pre-packaged medical test samples (`1_adenocarcinoma.png`, `2_large_cell_carcinoma.png`, etc.) for instant UI demonstration. |
+
+---
+
 ## Repository Layout
 
 ```
+├── backend/                      ← FastAPI backend server
+│   ├── main.py                   ← API entry point & CORS configuration
+│   ├── routes/
+│   │   ├── metrics.py            ← GET /api/metrics endpoint
+│   │   └── predict.py            ← POST /api/predict endpoint
+│   └── services/
+│       ├── model_loader.py       ← Loads .h5 model weights dynamically
+│       └── predictor.py          ← Image preprocessing & Keras inference pipeline
+├── frontend/                     ← React + Vite frontend application
+│   ├── src/
+│   │   ├── components/           ← Dashboard views (PredictionScanner, ModelComparisonChart, etc.)
+│   │   ├── api/client.js         ← Axios/fetch client for backend API
+│   │   ├── App.jsx               ← Main application layout & routing
+│   │   └── index.css             ← Tailwind CSS design system tokens
+│   ├── package.json
+│   └── vite.config.js
 ├── ml/
 │   ├── model.py                  ← CNN architecture (shared with all teammates)
 │   ├── explore_data.py           ← EDA: class counts, sample image grid
@@ -311,99 +359,51 @@ Generates 4 publication-quality figures using Seaborn (`whitegrid` theme, 150 DP
 │   ├── evaluate.py               ← evaluate all 3 models on shared test set
 │   └── plot_results.py           ← publication-quality comparison charts
 ├── federated_learning/
-│   ├── __init__.py
 │   ├── task.py                   ← data loading + model wrapper for FL
 │   ├── client_app.py             ← Flower ClientApp (runs on each node)
 │   ├── server_app.py             ← Flower ServerApp (FedAvg orchestration)
 │   └── pyproject.toml            ← Flower config + dependencies
-├── data/
-│   ├── raw/                      ← place Kaggle images here (not committed)
-│   ├── node1/  node2/  node3/  test/   ← generated (not committed)
-│   ├── class_map.json
-│   └── download.md
-├── models/                       ← *.h5 model weights (not committed — see Drive link)
-├── results/
-│   ├── all_metrics.json          ← final scores for all 3 models
-│   ├── centralized_metrics.json
-│   ├── fl_metrics.json
-│   ├── fl_augmented_metrics.json
-│   ├── comparison.png
-│   ├── f1_per_class.png
-│   ├── fl_rounds.png
-│   └── confusion_matrices.png
-├── docs/
-│   └── architecture.png
-├── Chiranthan_Colab_Training.ipynb
-├── pyproject.toml
+├── sample_scans/                 ← Pre-packaged CT scans for UI scanner demo
+├── data/                         ← Class mappings & dataset partitions
+├── models/                       ← Trained *.h5 model weights
+├── results/                      ← JSON metrics & output charts
 ├── requirements.txt
-└── .gitignore
+└── README.md
 ```
 
 ---
 
-## Quick Start — Local
+## Quick Start — Running the Full Stack Application
 
+### 1. Run the Backend API (FastAPI)
 ```bash
-# 1. Create virtual environment and install dependencies
-python -m venv venv
+# Activate virtual environment
 source venv/bin/activate       # Linux/macOS
-venv\Scripts\activate          # Windows
-pip install -r requirements.txt
+# venv\Scripts\activate        # Windows
 
-# 2. Place dataset images in data/raw/<class_name>/
-#    Classes: adenocarcinoma, large.cell.carcinoma, squamous.cell.carcinoma, normal
-
-# 3. Run data pipeline + centralized training
-python ml/explore_data.py
-python ml/preprocess.py
-python ml/partition.py
-python ml/train_centralized.py
-
-# 4. Run federated learning (plain)
-flwr run federated_learning --stream
-
-# 5. Run augmentation + augmented FL (Shree Gowda's pipeline)
-python ml/augmentation.py
-python ml/gan_augment.py          # DCGAN step
-python ml/train_fl_augmented.py
-
-# 6. Evaluate all 3 models and generate charts
-python ml/evaluate.py
-python ml/plot_results.py
+# Start FastAPI server on port 8000
+python -m uvicorn backend.main:app --port 8000
 ```
+Backend API will be live at `http://localhost:8000` (Docs available at `http://localhost:8000/docs`).
 
-## Quick Start — Google Colab (GPU)
+### 2. Run the Frontend Dashboard (React + Vite)
+```bash
+# Navigate to frontend directory
+cd frontend
 
-1. Upload `Chiranthan_Colab_Training.ipynb` to [colab.research.google.com](https://colab.research.google.com)
-2. **Runtime → Change runtime type → T4 GPU**
-3. Place dataset in `MyDrive/Data/` (train/ valid/ test/ subfolders)
-4. Upload all `.py` files to `MyDrive/FL_Project/`
-5. Run all cells top to bottom.
+# Install Node dependencies
+npm install
 
-### Federated Learning (Flower)
-
-1. Upload `FL_Training.ipynb` to [colab.research.google.com](https://colab.research.google.com)
-2. **Runtime → Change runtime type → T4 GPU**
-3. Upload `ml/`, `federated_learning/`, and `data/` folders to `MyDrive/FL_Project/`
-4. Run all cells top to bottom
-
-### Augmentation + FL-Augmented Training + Evaluation + Charts
-
-1. Upload `ShreeGowda_Colab_Training.ipynb` to [colab.research.google.com](https://colab.research.google.com)
-2. **Runtime → Change runtime type → T4 GPU**
-3. Upload `augmentation.py`, `gan_augment.py`, `train_fl_augmented.py`, `evaluate.py`, and `plot_results.py` to `MyDrive/FL_Project/ml/`
-4. Ensure `MyDrive/FL_Project/` contains the previous data and models (from Chiranthan and Rohith's runs)
-5. Run all cells top to bottom.
-
-> **Note:** The augmented FL run (`train_fl_augmented.py`) requires GPU. Set `RAY_ACCEL_ENV_VAR_OVERRIDE_ON_ZERO=0` in the subprocess environment to ensure Flower simulation workers access the T4. This is handled automatically by the script.
+# Start Vite dev server
+npm run dev
+```
+Open your browser and navigate to `http://localhost:5173` to access the interactive Federated Learning Diagnostic Dashboard and CT Scanner interface!
 
 ---
 
 ## Pre-trained Models
 
-Download from Google Drive: *(add shared Drive link here)*
-
-Place all `.h5` files inside the `models/` folder before running `evaluate.py`:
+Place all `.h5` files inside the `models/` folder:
 
 ```
 models/
@@ -421,7 +421,7 @@ models/
 | Chiranthan | `data/node*/X.npy`, `ml/model.py`, `centralized_model.h5` | Rohith, Shree Gowda |
 | Rohith | `federated_model.h5`, `fl_metrics.json` | Shree Gowda, Pavan |
 | Shree Gowda | `federated_augmented.h5`, `all_metrics.json`, charts | Pavan (API + frontend) |
-| Pavan | FastAPI `/compare` route, React comparison page | End users |
+| Pavan | FastAPI backend API, React diagnostic scanner & dashboard | End users & project defense |
 
 Share large files via Google Drive: `MyDrive/FL_Project/`.
 
