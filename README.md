@@ -22,7 +22,7 @@ Traditional cancer detection models require centralizing patient CT-scan data on
 | **Data Pipeline + CNN** | Chiranthan | TensorFlow, OpenCV, NumPy |
 | **Federated Learning client/server** | Rohith | Flower (flwr) |
 | **Synthetic Data Augmentation + Evaluation** | Shree Gowda | DCGAN / Keras, Seaborn |
-| **Backend API** | Pavan | FastAPI, Uvicorn |
+| **Backend API** | Rohith | FastAPI, Uvicorn |
 | **Frontend Dashboard** | Pavan | React, Tailwind CSS, Chart.js |
 
 ---
